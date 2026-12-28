@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>بازی شیر و بز</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1e222b;
+            color: white;
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+        
+        #game-container {
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+        
+        #header {
+            background-color: #323746;
+            padding: 10px 0;
+            text-align: center;
+            border-bottom: 2px solid #00adb5;
+            margin-bottom: 10px;
+            border-radius: 8px;
+        }
+        
+        #title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #50c8d8;
+            margin: 5px 0;
+        }
+        
+        #credits {
+            font-size: 12px;
+            color: #50c8d8;
+            margin: 2px 0;
+        }
+        
+        #board {
+            position: relative;
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            aspect-ratio: 1/1;
+            margin: 0 auto;
+            background-color: #282d3c;
+            border-radius: 10px;
+            border: 2px solid #464b5a;
+            padding: 2%;
+        }
+        
+        .cell {
+            position: absolute;
+            width: 15%;
+            height: 15%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .connection {
+            position: absolute;
+            height: 2px;
+            background-color: #64b4ff;
+            transform-origin: 0 0;
+            z-index: 1;
+        }
+        
+        .intersection {
+            position: absolute;
+            width: 3%;
+            height: 3%;
+            background-color: #00adb5;
+            border-radius: 50%;
+            border: 2px solid #141a25;
+            z-index: 2;
+        }
+        
+        .piece {
+            font-size: 24px;
+            z-index: 3;
+            position: relative;
+        }
+        
+        .goat {
+            color: #28b428;
+        }
+        
+        .lion {
+            color: #dc9632;
+        }
+        
+        .count {
+            position: absolute;
+            top: px;
+            left: px;
+            background-color: #147814;
+            color: white;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        
+        .selected {
+            box-shadow: 0 0 0 3px gold;
+            border-radius: 50%;
+        }
+        
+        .last-move {
+            box-shadow: 0 0 0 2px rgba(255, 235, 150, 0.7);
+            border-radius: 50%;
+        }
+        
+        #info-panel {
+            background-color: #2d3241;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 1px;
+            border: 1px solid #464b5a;
+        }
+        
+        #stats {
+            background-color: #282d3c;
+            border-radius: 6px;
+            padding: 5px 10px;
+            margin-bottom: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+        
+        .stat {
+            margin: 5px 0;
+            font-size: 12px;
+            flex: 1 1 45%;
+            text-align: center;
+        }
+        
+        .goat-stat {
+            color: #28b428;
+        }
+        
+        .lion-stat {
+            color: #dc9632;
+        }
+        
+        .accent-stat {
+            color: #00adb5;
+        }
+        
+        #turn-indicator {
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+        
+        #message {
+            text-align: center;
+            font-size: 13px;
+            margin: 5px 0 10px;
+            min-height: 20px;
+        }
+        
+        #buttons {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: none;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+            flex: 1 1 40%;
+            max-width: 45%;
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        #undo-btn {
+            background-color: #00adb5;
+        }
+        
+        #redo-btn {
+            background-color: #00adb5;
+        }
+        
+        #help-btn {
+            background-color: #6496dc;
+        }
+        
+        #reset-btn {
+            background-color: #c85050;
+        }
+        
+        #game-over {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            display: none;
+        }
+        
+        #game-over-content {
+            background-color: #323a4c;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            border: 2px solid #00adb5;
+            width: 80%;
+            max-width: 300px;
+        }
+        
+        #winner-text {
+            font-size: 24px;
+            font-weight: bold;
+            color: gold;
+            margin: 8px 0;
+        }
+        
+        #game-over-stats {
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        
+        #new-game-btn {
+            background-color: #28b428;
+            padding: 8px 16px;
+            font-size: 14px;
+            margin-top: 8px;
+            width: 100%;
+        }
+
+        @media (min-width: 600px) {
+            #game-container {
+                max-width: 650px;
+                padding: 20px;
+            }
+            
+            #title {
+                font-size: 32px;
+            }
+            
+            #board {
+                padding: 5px;
+            }
+            
+            .piece {
+                font-size: 32px;
+            }
+            
+            .count {
+                width: 20px;
+                height: 20px;
+                font-size: 12px;
+                top: -10px;
+                left: -10px;
+            }
+            
+            .stat {
+                font-size: 14px;
+                flex: none;
+                margin: 5px 15px 5px 0;
+            }
+            
+            #turn-indicator {
+                font-size: 18px;
+            }
+            
+            #message {
+                font-size: 14px;
+            }
+            
+            .btn {
+                font-size: 14px;
+                padding: 6px 12px;
+                flex: none;
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="header">
+            <div id="title">بازی شیر و بز</div>
+            <div id="credits">طراحی شده توسط: سید رضا هوشمند</div>
+            <div id="credits">تماس: 0795922414 / 0779708688 / 0745117075 / 0708285165 / 0780945044</div>
+        </div>
+        
+        <div id="board">
+            <!-- Connections and intersections will be added by JavaScript -->
+            <!-- Pieces will be added by JavaScript -->
+        </div>
+        
+        <div id="info-panel">
+            <div id="stats">
+                <div class="stat goat-stat" id="goats-stat">بزها: ۲۰ باقی مانده | ۰ خورده شده</div>
+                <div class="stat accent-stat" id="moves-stat">حرکات: ۰</div>
+                <div class="stat" id="wins-stat">پیروزی: بزها ۰ | شیرها ۰</div>
+                <div class="stat accent-stat" id="games-stat">بازی ها: ۰</div>
+                <div class="stat accent-stat" id="timer">۰۰:۰۰</div>
+            </div>
+            
+            <div id="turn-indicator" class="goat-stat">نوبت بزها 🐐</div>
+            <div id="message">نوبت بزها 🐐</div>
+            
+            <div id="buttons">
+                <button id="undo-btn" class="btn" disabled>بازگشت</button>
+                <button id="redo-btn" class="btn" disabled>بازگردانی</button>
+                <button id="help-btn" class="btn">راهنما</button>
+                <button id="reset-btn" class="btn">شروع مجدد</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="game-over">
+        <div id="game-over-content">
+            <div id="winner-text">بزها برنده شدند!</div>
+            <div id="game-over-stats">
+                <div id="time-stat">زمان: ۰۰:۰۰</div>
+                <div id="final-moves-stat">حرکات: ۰</div>
+            </div>
+            <button id="new-game-btn" class="btn">بازی جدید</button>
+        </div>
+    </div>
+    
+    <script>
+        // Game constants
+        const BOARD_SIZE = 5;
+        const CELL_SIZE = 90;
+        const CELL_SPACING = 6;
+        const MARGIN = 40;
+        
+        // Game states
+        const GOAT_TURN = 0;
+        const LION_TURN = 1;
+        const GAME_OVER = 2;
+        
+        // Game variables
+        let goats = {
+            'B2': 5,
+            'B4': 5,
+            'D2': 5,
+            'D4': 5
+        };
+        let lions = ['B3', 'D3'];
+        let selectedPiece = null;
+        let turn = GOAT_TURN;
+        let gameOver = false;
+        let winner = null;
+        let message = "نوبت بزها 🐐";
+        let lastMove = null;
+        
+        // Game stats
+        let stats = {
+            goatWins: 0,
+            lionWins: 0,
+            totalGames: 0,
+            goatsEaten: 0,
+            goatsRemaining: 20,
+            movesCount: 0
+        };
+        
+        // Timer
+        let startTime = null;
+        let elapsedTime = 0;
+        let timerInterval = null;
+        
+        // Game history for undo/redo
+        let gameHistory = [];
+        let currentHistoryIndex = -1;
+        
+        // Valid moves for each position
+        const validMoves = {
+            'A1': ['A2', 'B2', 'B1'],
+            'A2': ['A1', 'A3', 'B2'],
+            'A3': ['A2', 'A4', 'B2', 'B3', 'B4'],
+            'A4': ['A3', 'A5', 'B4'],
+            'A5': ['A4', 'B4', 'B5'],
+            'B1': ['A1', 'C1', 'B2'],
+            'B2': ['A1', 'A2', 'A3', 'B1', 'B3', 'C1', 'C2', 'C3'],
+            'B3': ['A3', 'B2', 'B4'],
+            'B4': ['A3', 'A4', 'A5', 'B3', 'B5', 'C4', 'C5', 'C3'],
+            'B5': ['A5', 'B4', 'C5'],
+            'C1': ['B1', 'D1', 'C2'],
+            'C2': ['B2', 'C1', 'D2', 'C3'],
+            'C3': ['B2', 'B4', 'C2', 'C4', 'D2', 'D4'],
+            'C4': ['B4', 'D4', 'C5', 'C3'],
+            'C5': ['B4', 'B5', 'C4', 'D4', 'D5'],
+            'D1': ['C1', 'E1', 'D2'],
+            'D2': ['C1', 'C2', 'D1', 'E1', 'E2', 'E3', 'D3', 'C3'],
+            'D3': ['D2', 'D4', 'E3'],
+            'D4': ['D3', 'E3', 'E4', 'E5', 'D5', 'C5', 'C4', 'C3'],
+            'D5': ['C5', 'D4', 'E5'],
+            'E1': ['D1', 'D2', 'E2'],
+            'E2': ['E1', 'E3', 'D2'],
+            'E3': ['E2', 'E4', 'D2', 'D3', 'D4'],
+            'E4': ['E3', 'E5', 'D4'],
+            'E5': ['D4', 'D5', 'E4']
+        };
+        
+        // Connection lines to draw
+        const connections = [
+            { points: ['A1', 'A2', 'A3', 'A4', 'A5', 'B5', 'C5', 'D5', 'E5', 'E4', 'E3', 'E2', 'E1', 'D1', 'C1', 'B1', 'A1'] },
+            { points: ['C1', 'D2', 'E3', 'D4', 'C5', 'B4', 'A3', 'B2', 'C1'] },
+            { points: ['A1', 'B2', 'C3', 'D4', 'E5'] },
+            { points: ['C1', 'C2', 'C3', 'C4', 'C5'] },
+            { points: ['B1', 'B2', 'B3', 'B4', 'B5'] },
+            { points: ['D1', 'D2', 'D3', 'D4', 'D5'] },
+            { points: ['A3', 'B3', 'C3', 'D3', 'E3'] },
+            { points: ['A2', 'B2', 'C2', 'D2', 'E2'] },
+            { points: ['A4', 'B4', 'C4', 'D4', 'E4'] },
+            { points: ['A5', 'B4', 'C3', 'D2', 'E1'] }
+        ];
+        
+        // Initialize the game
+        function initGame() {
+            drawBoard();
+            setupEventListeners();
+            startTimer();
+            updateUI();
+        }
+        
+        // Draw the game board with connections and intersections
+        function drawBoard() {
+            const board = document.getElementById('board');
+            
+            // Clear the board
+            board.innerHTML = '';
+            
+            // Draw connections
+            connections.forEach(conn => {
+                const points = [];
+                
+                // Convert positions to coordinates
+                conn.points.forEach(pos => {
+                    const col = pos.charCodeAt(0) - 'A'.charCodeAt(0);
+                    const row = parseInt(pos[1]) - 1;
+                    const x = MARGIN + col * (CELL_SIZE + CELL_SPACING) + CELL_SIZE / 2;
+                    const y = MARGIN + row * (CELL_SIZE + CELL_SPACING) + CELL_SIZE / 2;
+                    points.push({x, y});
+                });
+                
+                // Draw the connection line
+                for (let i = 0; i < points.length - 1; i++) {
+                    const p1 = points[i];
+                    const p2 = points[i + 1];
+                    
+                    const length = Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
+                    const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
+                    
+                    const line = document.createElement('div');
+                    line.className = 'connection';
+                    line.style.width = `${length}px`;
+                    line.style.left = `${p1.x}px`;
+                    line.style.top = `${p1.y}px`;
+                    line.style.transform = `rotate(${angle}deg)`;
+                    board.appendChild(line);
+                }
+            });
+            
+            // Draw intersections (cells)
+            for (let row = 0; row < BOARD_SIZE; row++) {
+                for (let col = 0; col < BOARD_SIZE; col++) {
+                    const pos = `${String.fromCharCode('A'.charCodeAt(0) + col)}${row + 1}`;
+                    const x = MARGIN + col * (CELL_SIZE + CELL_SPACING);
+                    const y = MARGIN + row * (CELL_SIZE + CELL_SPACING);
+                    
+                    // Intersection point
+                    const intersection = document.createElement('div');
+                    intersection.className = 'intersection';
+                    intersection.style.left = `${x + CELL_SIZE / 2 - 6}px`;
+                    intersection.style.top = `${y + CELL_SIZE / 2 - 6}px`;
+                    board.appendChild(intersection);
+                    
+                    // Cell container (for pieces)
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.id = `cell-${pos}`;
+                    cell.dataset.pos = pos;
+                    cell.style.left = `${x}px`;
+                    cell.style.top = `${y}px`;
+                    board.appendChild(cell);
+                }
+            }
+            
+            // Draw pieces
+            updatePieces();
+            
+            // Highlight last move
+            if (lastMove) {
+                const [fromPos, toPos] = lastMove;
+                if (fromPos) {
+                    const fromCell = document.getElementById(`cell-${fromPos}`);
+                    if (fromCell) fromCell.classList.add('last-move');
+                }
+                if (toPos) {
+                    const toCell = document.getElementById(`cell-${toPos}`);
+                    if (toCell) toCell.classList.add('last-move');
+                }
+            }
+        }
+        
+        // Update the pieces on the board
+        function updatePieces() {
+            // Clear all pieces
+            document.querySelectorAll('.piece').forEach(p => p.remove());
+            
+            // Draw goats
+            for (const [pos, count] of Object.entries(goats)) {
+                if (count > 0) {
+                    const cell = document.getElementById(`cell-${pos}`);
+                    if (cell) {
+                        const goat = document.createElement('div');
+                        goat.className = 'piece goat';
+                        goat.textContent = '🐐';
+                        
+                        if (selectedPiece === pos) {
+                            goat.classList.add('selected');
+                        }
+                        
+                        cell.appendChild(goat);
+                        
+                        if (count > 1) {
+                            const countElement = document.createElement('div');
+                            countElement.className = 'count';
+                            countElement.textContent = count;
+                            goat.appendChild(countElement);
+                        }
+                    }
+                }
+            }
+            
+            // Draw lions
+            lions.forEach(pos => {
+                const cell = document.getElementById(`cell-${pos}`);
+                if (cell) {
+                    const lion = document.createElement('div');
+                    lion.className = 'piece lion';
+                    lion.textContent = '🦁';
+                    
+                    if (selectedPiece === pos) {
+                        lion.classList.add('selected');
+                    }
+                    
+                    cell.appendChild(lion);
+                }
+            });
+        }
+        
+        // Update the UI elements
+        function updateUI() {
+            // Update stats
+            document.getElementById('goats-stat').textContent = 
+                `بزها: ${stats.goatsRemaining} باقی مانده | ${stats.goatsEaten} خورده شده`;
+            document.getElementById('moves-stat').textContent = `حرکات: ${stats.movesCount}`;
+            document.getElementById('wins-stat').textContent = 
+                `پیروزی: بزها ${stats.goatWins} | شیرها ${stats.lionWins}`;
+            document.getElementById('games-stat').textContent = `بازی ها: ${stats.totalGames}`;
+            
+            // Update turn indicator
+            const turnIndicator = document.getElementById('turn-indicator');
+            if (turn === GOAT_TURN) {
+                turnIndicator.textContent = "نوبت بزها 🐐";
+                turnIndicator.className = 'goat-stat';
+            } else {
+                turnIndicator.textContent = "نوبت شیرها 🦁";
+                turnIndicator.className = 'lion-stat';
+            }
+            
+            // Update message
+            document.getElementById('message').textContent = message;
+            
+            // Update undo/redo buttons
+            document.getElementById('undo-btn').disabled = !canUndo();
+            document.getElementById('redo-btn').disabled = !canRedo();
+            
+            // Update timer
+            updateTimer();
+        }
+        
+        // Start the game timer
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            startTime = Date.now();
+            elapsedTime = 0;
+            timerInterval = setInterval(updateTimer, 100);
+        }
+        
+        // Update the timer display
+        function updateTimer() {
+            if (startTime && !gameOver) {
+                elapsedTime = Math.floor((Date.now() - startTime) / 1000);
+                const minutes = Math.floor(elapsedTime / 60).toString().padStart(2, '0');
+                const seconds = (elapsedTime % 60).toString().padStart(2, '0');
+                document.getElementById('timer').textContent = `${minutes}:${seconds}`;
+            }
+        }
+        
+        // Check if undo is possible
+        function canUndo() {
+            return currentHistoryIndex > 0;
+        }
+        
+        // Check if redo is possible
+        function canRedo() {
+            return currentHistoryIndex < gameHistory.length - 1;
+        }
+        
+        // Save the current game state
+        function saveState() {
+            if (currentHistoryIndex !== gameHistory.length - 1) {
+                return;
+            }
+            
+            const state = {
+                goats: {...goats},
+                lions: [...lions],
+                turn: turn,
+                message: message,
+                stats: {...stats},
+                lastMove: lastMove ? [...lastMove] : null,
+                selectedPiece: selectedPiece,
+                gameOver: gameOver,
+                winner: winner,
+                elapsedTime: elapsedTime
+            };
+            
+            gameHistory.push(state);
+            currentHistoryIndex = gameHistory.length - 1;
+            
+            if (gameHistory.length > 50) {
+                gameHistory.shift();
+                currentHistoryIndex--;
+            }
+        }
+        
+        // Undo the last move
+        function undo() {
+            if (!canUndo()) return;
+            
+            currentHistoryIndex--;
+            loadState(currentHistoryIndex);
+            stats.movesCount--;
+            updateUI();
+        }
+        
+        // Redo the last undone move
+        function redo() {
+            if (!canRedo()) return;
+            
+            currentHistoryIndex++;
+            loadState(currentHistoryIndex);
+            stats.movesCount++;
+            updateUI();
+        }
+        
+        // Load a game state from history
+        function loadState(index) {
+            const state = gameHistory[index];
+            
+            goats = {...state.goats};
+            lions = [...state.lions];
+            turn = state.turn;
+            message = state.message;
+            stats = {...state.stats};
+            lastMove = state.lastMove ? [...state.lastMove] : null;
+            selectedPiece = state.selectedPiece;
+            gameOver = state.gameOver;
+            winner = state.winner;
+            elapsedTime = state.elapsedTime;
+            
+            if (gameOver) {
+                showGameOver();
+            } else {
+                hideGameOver();
+            }
+            
+            updatePieces();
+        }
+        
+        // Check if a move is valid
+        function isValidMove(fromPos, toPos) {
+            // Goat moves
+            if (turn === GOAT_TURN) {
+                // Goats can move to any valid adjacent cell (including C3)
+                if (!validMoves[fromPos].includes(toPos)) {
+                    message = "حرکت غیرمجاز برای بز!";
+                    return false;
+                }
+                
+                // Destination must be empty
+                if (lions.includes(toPos) || (goats[toPos] && goats[toPos] > 0)) {
+                    message = "مقصد اشغال شده است!";
+                    return false;
+                }
+                
+                message = "";
+                return true;
+            }
+            // Lion moves
+            else if (turn === LION_TURN) {
+                // Normal move (one space)
+                if (validMoves[fromPos].includes(toPos)) {
+                    // Destination must be empty
+                    if (!lions.includes(toPos) && (!goats[toPos] || goats[toPos] === 0)) {
+                        // Lions can't move to C3 unless capturing
+                        if (toPos === 'C3') {
+                            message = "شیر نمی‌تواند بدون گرفتن بز به C3 برود!";
+                            return false;
+                        }
+                        message = "";
+                        return true;
+                    }
+                }
+                
+                // Jump move (two spaces) to capture goat
+                const col1 = fromPos.charCodeAt(0);
+                const row1 = parseInt(fromPos[1]);
+                const col2 = toPos.charCodeAt(0);
+                const row2 = parseInt(toPos[1]);
+                
+                // Calculate middle position
+                let midPos = null;
+                
+                if (Math.abs(col1 - col2) === 2 && row1 === row2) { // Horizontal move
+                    const midCol = String.fromCharCode(col1 + (col2 > col1 ? 1 : -1));
+                    midPos = `${midCol}${row1}`;
+                } else if (Math.abs(row1 - row2) === 2 && col1 === col2) { // Vertical move
+                    const midRow = row1 + (row2 > row1 ? 1 : -1);
+                    midPos = `${String.fromCharCode(col1)}${midRow}`;
+                } else if (Math.abs(col1 - col2) === 2 && Math.abs(row1 - row2) === 2) { // Diagonal move
+                    const midCol = String.fromCharCode(col1 + (col2 > col1 ? 1 : -1));
+                    const midRow = row1 + (row2 > row1 ? 1 : -1);
+                    midPos = `${midCol}${midRow}`;
+                }
+                
+                // Check if jump move is valid
+                if (midPos) {
+                    // Middle position must have a goat
+                    if (goats[midPos] && goats[midPos] > 0) {
+                        // Destination must be empty
+                        if (!lions.includes(toPos) && (!goats[toPos] || goats[toPos] === 0)) {
+                            // To enter C3, must capture a goat
+                            if (toPos === 'C3' && ['A1', 'A2', 'A3', 'A4', 'A5', 'B1', 'C1', 'D1', 'E1', 'E2',
+                                'E3', 'E4', 'E5', 'B5', 'D5', 'C5'].includes(fromPos)) {
+                                message = `شیر بز در ${midPos} را گرفت!`;
+                                return true;
+                            } else if (toPos !== 'C3') {
+                                message = `شیر بز در ${midPos} را گرفت!`;
+                                return true;
+                            }
+                        }
+                    }
+                }
+                
+                message = "حرکت غیرمجاز برای شیر!";
+                return false;
+            }
+            
+            return false;
+        }
+        
+        // Move a piece
+        function movePiece(fromPos, toPos) {
+            saveState();
+            stats.movesCount++;
+            lastMove = [fromPos, toPos];
+            
+            // Goat move
+            if (turn === GOAT_TURN) {
+                if (goats[fromPos]) {
+                    // Decrease count at source
+                    goats[fromPos]--;
+                    if (goats[fromPos] === 0) {
+                        delete goats[fromPos];
+                    }
+                    
+                    // Increase count at destination
+                    if (goats[toPos]) {
+                        goats[toPos]++;
+                    } else {
+                        goats[toPos] = 1;
+                    }
+                    
+                    // Switch to lion's turn
+                    turn = LION_TURN;
+                    message = "نوبت شیرها! 🦁";
+                }
+            }
+            // Lion move
+            else {
+                if (lions.includes(fromPos)) {
+                    // Move lion to new position
+                    lions = lions.filter(pos => pos !== fromPos);
+                    lions.push(toPos);
+                    
+                    // Check for goat capture
+                    const col1 = fromPos.charCodeAt(0);
+                    const row1 = parseInt(fromPos[1]);
+                    const col2 = toPos.charCodeAt(0);
+                    const row2 = parseInt(toPos[1]);
+                    
+                    // Calculate middle position
+                    let midPos = null;
+                    
+                    if (Math.abs(col1 - col2) === 2 && row1 === row2) { // Horizontal move
+                        const midCol = String.fromCharCode(col1 + (col2 > col1 ? 1 : -1));
+                        midPos = `${midCol}${row1}`;
+                    } else if (Math.abs(row1 - row2) === 2 && col1 === col2) { // Vertical move
+                        const midRow = row1 + (row2 > row1 ? 1 : -1);
+                        midPos = `${String.fromCharCode(col1)}${midRow}`;
+                    } else if (Math.abs(col1 - col2) === 2 && Math.abs(row1 - row2) === 2) { // Diagonal move
+                        const midCol = String.fromCharCode(col1 + (col2 > col1 ? 1 : -1));
+                        const midRow = row1 + (row2 > row1 ? 1 : -1);
+                        midPos = `${midCol}${midRow}`;
+                    }
+                    
+                    // Remove goat from middle position
+                    if (midPos && goats[midPos]) {
+                        goats[midPos]--;
+                        if (goats[midPos] === 0) {
+                            delete goats[midPos];
+                        }
+                        stats.goatsEaten++;
+                        stats.goatsRemaining--;
+                    }
+                    
+                    // Switch to goat's turn
+                    turn = GOAT_TURN;
+                    message = "نوبت بزها! 🐐";
+                }
+            }
+            
+            // Check win conditions
+            checkWinConditions();
+            
+            // Update UI
+            updatePieces();
+            updateUI();
+        }
+        
+        // Check win conditions
+        function checkWinConditions() {
+            // Lions win if all goats are eaten
+            const totalGoats = Object.values(goats).reduce((sum, count) => sum + count, 0);
+            if (totalGoats === 0) {
+                gameOver = true;
+                winner = "شیرها 🦁";
+                stats.lionWins++;
+                stats.totalGames++;
+                showGameOver();
+                return;
+            }
+            
+            // Goats win if all lions are trapped
+            let allLionsTrapped = true;
+            for (const lion of lions) {
+                let canMove = false;
+                for (const move of validMoves[lion]) {
+                    if (isValidMove(lion, move)) {
+                        canMove = true;
+                        break;
+                    }
+                }
+                if (canMove) {
+                    allLionsTrapped = false;
+                    break;
+                }
+            }
+            
+            if (allLionsTrapped) {
+                gameOver = true;
+                winner = "بزها 🐐";
+                stats.goatWins++;
+                stats.totalGames++;
+                showGameOver();
+            }
+        }
+        
+        // Show game over screen
+        function showGameOver() {
+            const gameOverDiv = document.getElementById('game-over');
+            gameOverDiv.style.display = 'flex';
+            
+            document.getElementById('winner-text').textContent = `${winner} برنده شدند!`;
+            
+            const minutes = Math.floor(elapsedTime / 60).toString().padStart(2, '0');
+            const seconds = (elapsedTime % 60).toString().padStart(2, '0');
+            document.getElementById('time-stat').textContent = `زمان: ${minutes}:${seconds}`;
+            document.getElementById('final-moves-stat').textContent = `حرکات: ${stats.movesCount}`;
+        }
+        
+        // Hide game over screen
+        function hideGameOver() {
+            document.getElementById('game-over').style.display = 'none';
+        }
+        
+        // Reset the game
+        function resetGame() {
+            goats = {
+                'B2': 5,
+                'B4': 5,
+                'D2': 5,
+                'D4': 5
+            };
+            lions = ['B3', 'D3'];
+            selectedPiece = null;
+            turn = GOAT_TURN;
+            gameOver = false;
+            winner = null;
+            message = "نوبت بزها 🐐";
+            lastMove = null;
+            
+            stats.goatsEaten = 0;
+            stats.goatsRemaining = 20;
+            stats.movesCount = 0;
+            
+            gameHistory = [];
+            currentHistoryIndex = -1;
+            
+            startTimer();
+            updatePieces();
+            updateUI();
+            hideGameOver();
+        }
+        
+        // Handle cell click
+        function handleCellClick(pos) {
+            if (gameOver) return;
+            
+            // If no piece is selected
+            if (selectedPiece === null) {
+                // Valid selection
+                if ((turn === GOAT_TURN && goats[pos] && goats[pos] > 0) || 
+                    (turn === LION_TURN && lions.includes(pos))) {
+                    selectedPiece = pos;
+                    message = `انتخاب شده ${pos}`;
+                    updatePieces();
+                    updateUI();
+                } else {
+                    message = "انتخاب نامعتبر!";
+                    updateUI();
+                }
+            }
+            // If piece is already selected
+            else {
+                if (isValidMove(selectedPiece, pos)) {
+                    movePiece(selectedPiece, pos);
+                } else {
+                    message = "حرکت نامعتبر!";
+                    updateUI();
+                }
+                selectedPiece = null;
+            }
+        }
+        
+        // Set up event listeners
+        function setupEventListeners() {
+            // Cell clicks
+            document.querySelectorAll('.cell').forEach(cell => {
+                cell.addEventListener('click', () => {
+                    handleCellClick(cell.dataset.pos);
+                });
+                
+                // Touch support for mobile
+                cell.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    handleCellClick(cell.dataset.pos);
+                }, { passive: false });
+            });
+            
+            // Undo button
+            document.getElementById('undo-btn').addEventListener('click', undo);
+            
+            // Redo button
+            document.getElementById('redo-btn').addEventListener('click', redo);
+            
+            // Help button
+            document.getElementById('help-btn').addEventListener('click', () => {
+                message = "بزها باید شیرها را محاصره کنند یا شیرها باید همه بزها را بخورند!";
+                updateUI();
+            });
+            
+            // Reset button
+            document.getElementById('reset-btn').addEventListener('click', () => {
+                resetGame();
+                message = "بازی از نو شروع شد!";
+                updateUI();
+            });
+            
+            // New game button
+            document.getElementById('new-game-btn').addEventListener('click', () => {
+                resetGame();
+            });
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'r') {
+                    resetGame();
+                    message = "بازی از نو شروع شد!";
+                    updateUI();
+                } else if (e.key === 'z' && e.ctrlKey && canUndo()) {
+                    undo();
+                } else if (e.key === 'y' && e.ctrlKey && canRedo()) {
+                    redo();
+                } else if (e.key === 'h') {
+                    message = "بزها را حرکت دهید تا شیرها را محاصره کنند. شیرها می‌توانند از روی بزها بپرند و آنها را بگیرند!";
+                    updateUI();
+                }
+            });
+        }
+        
+        // Initialize the game when the page loads
+        window.onload = initGame;
+    </script>
+</body>
+</html>
